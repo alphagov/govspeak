@@ -129,6 +129,19 @@ module Govspeak
       end
     end
 
+    extension("add skip link for tables") do |document|
+      document.css("table").each.with_index(1) do |el, index|
+        skip_link_id = "table-skip-#{index}"
+        skip_link = GovukPublishingComponents.render(
+          "govuk_publishing_components/components/skip_link",
+          text: "Skip past table #{index}",
+          href: "##{skip_link_id}",
+        ).squish.gsub("> <", "><").gsub!(/\s+/, " ")
+
+        el.swap("#{skip_link} #{el} <div id=\"#{skip_link_id}\"></div>")
+      end
+    end
+
     extension("use gem component for buttons") do |document|
       document.css(".govuk-button").map do |el|
         button_html = GovukPublishingComponents.render(

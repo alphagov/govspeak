@@ -1,9 +1,17 @@
 require "test_helper"
 
 class GovspeakTablesTest < Minitest::Test
+  def skip_link(number = 1)
+    "<a data-module=\"govuk-skip-link\" class=\"gem-c-skip-link govuk-skip-link govuk-!-display-none-print\" href=\"#table-skip-#{number}\">Skip past table #{number}</a>"
+  end
+
+  def skip_div(number = 1)
+    "<div id=\"table-skip-#{number}\"></div>"
+  end
+
   def expected_outcome_for_headers
     %(
-<table>
+#{skip_link} <table>
   <thead>
     <tr>
       <td></td>
@@ -23,13 +31,13 @@ class GovspeakTablesTest < Minitest::Test
       <td>Cell</td>
     </tr>
   </tbody>
-</table>
+</table> #{skip_div}
 )
   end
 
   def expected_outcome_with_hashes_in_cell_contents
     %(
-<table>
+#{skip_link} <table>
   <thead>
     <tr>
       <td></td>
@@ -49,13 +57,13 @@ class GovspeakTablesTest < Minitest::Test
       <td>Cell</td>
     </tr>
   </tbody>
-</table>
+</table> #{skip_div}
 )
   end
 
   def expected_outcome_for_table_with_alignments
     %(
-<table>
+#{skip_link} <table>
   <thead>
     <tr>
       <td class="cell-text-left"></td>
@@ -75,13 +83,13 @@ class GovspeakTablesTest < Minitest::Test
       <td class="cell-text-right">Cell</td>
     </tr>
   </tbody>
-</table>
+</table> #{skip_div}
 )
   end
 
   def expected_outcome_for_table_headers_in_the_wrong_place
     %(
-<table>
+#{skip_link} <table>
   <thead>
     <tr>
       <td></td>
@@ -101,13 +109,13 @@ class GovspeakTablesTest < Minitest::Test
       <td># Cell</td>
     </tr>
   </tbody>
-</table>
+</table> #{skip_div}
 )
   end
 
   def expected_outcome_for_table_with_blank_table_headers
     %(
-<table>
+#{skip_link} <table>
   <thead>
     <tr>
       <td></td>
@@ -127,13 +135,13 @@ class GovspeakTablesTest < Minitest::Test
       <td>Cell</td>
     </tr>
   </tbody>
-</table>
+</table> #{skip_div}
 )
   end
 
   def expected_outcome_for_table_with_table_headers_containing_superscript
     %(
-<table>
+#{skip_link} <table>
   <thead>
     <tr>
       <th scope="col">Foo<sup>bar</sup>
@@ -147,7 +155,7 @@ class GovspeakTablesTest < Minitest::Test
       <td>Cell</td>
     </tr>
   </tbody>
-</table>
+</table> #{skip_div}
 )
   end
 
@@ -161,7 +169,7 @@ class GovspeakTablesTest < Minitest::Test
 
   def expected_outcome_for_table_headers_containing_links
     %(
-<table>
+#{skip_link} <table>
   <thead>
     <tr>
       <td></td>
@@ -182,13 +190,48 @@ class GovspeakTablesTest < Minitest::Test
       <td>Cell</td>
     </tr>
     <tr>
-      <th scope="row"><a rel="external" href="http://www.bbc.co.uk">Whole header is link</a>
+      <th scope="row">
+<a rel="external" href="http://www.bbc.co.uk">Whole header is link</a>
 </th>
       <td>Cell</td>
       <td>Cell</td>
     </tr>
   </tbody>
-</table>
+</table> #{skip_div}
+)
+  end
+
+  def expected_outcome_for_multiple_tables
+    %(
+#{skip_link} <table>
+  <thead>
+    <tr>
+      <th scope="col">One</th>
+      <th scope="col">Two</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Cell 1</td>
+      <td>Cell 2</td>
+    </tr>
+  </tbody>
+</table> #{skip_div}
+
+#{skip_link(2)} <table>
+  <thead>
+    <tr>
+      <th scope="col">One</th>
+      <th scope="col">Two</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Cell 1</td>
+      <td>Cell 2</td>
+    </tr>
+  </tbody>
+</table> #{skip_div(2)}
 )
   end
 
@@ -247,6 +290,18 @@ class GovspeakTablesTest < Minitest::Test
 ))
   end
 
+  def document_body_with_multiple_tables
+    @document_body_with_multiple_tables ||= Govspeak::Document.new(%(
+|# One        |# Two   |
+| ----------- | ------ |
+| Cell 1      | Cell 2 |
+
+|# One        |# Two   |
+| ----------- | ------ |
+| Cell 1      | Cell 2 |
+))
+  end
+
   test "Cells with |# are headers" do
     assert_equal expected_outcome_for_headers, document_body_with_hashes_for_all_headers.to_html
   end
@@ -261,14 +316,14 @@ class GovspeakTablesTest < Minitest::Test
 
   test "Invalid alignment properties are dropped from cells" do
     html = %(<table><tbody><tr><td style="text-align: middle">middle</td></tr></tbody></table>)
-    expected = "<table><tbody><tr><td>middle</td></tr></tbody></table>\n"
+    expected = "#{skip_link} <table><tbody><tr><td>middle</td></tr></tbody></table> #{skip_div}\n"
 
     assert_equal expected, Govspeak::Document.new(html).to_html
   end
 
   test "Styles other than text-align are ignored on a table cell" do
     html = %(<table><tbody><tr><td style="text-align: center; width: 100px;">middle</td></tr></tbody></table>)
-    expected = %(<table><tbody><tr><td class="cell-text-center">middle</td></tr></tbody></table>\n)
+    expected = %(#{skip_link} <table><tbody><tr><td class="cell-text-center">middle</td></tr></tbody></table> #{skip_div}\n)
 
     assert_equal expected, Govspeak::Document.new(html).to_html
   end
@@ -287,5 +342,9 @@ class GovspeakTablesTest < Minitest::Test
 
   test "Table header superscript should parse" do
     assert_equal expected_outcome_for_table_with_table_headers_containing_superscript, document_body_with_table_headers_containing_superscript.to_html, expected_outcome_for_table_with_table_headers_containing_superscript
+  end
+
+  test "Multiple tables have different skip links" do
+    assert_equal expected_outcome_for_multiple_tables, document_body_with_multiple_tables.to_html
   end
 end

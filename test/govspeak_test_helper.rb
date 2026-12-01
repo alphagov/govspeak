@@ -58,6 +58,14 @@ module GovspeakTestHelper
         .with_index { |line, i| sprintf("%<number>#{digits}d: %<line>s", number: i + 1, line:) }
         .join("\n")
     end
+
+    def skip_link
+      '<a data-module="govuk-skip-link" class="gem-c-skip-link govuk-skip-link govuk-!-display-none-print" href="#table-skip-1">Skip past table 1</a>'
+    end
+
+    def skip_div
+      '<div id="table-skip-1"></div>'
+    end
   end
 
   def given_govspeak(govspeak, options = {}, &block)
