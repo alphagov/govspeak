@@ -1,3 +1,3 @@
 module Govspeak
-  VERSION = "10.11.11".freeze
+  VERSION = "10.11.12".freeze
 end
