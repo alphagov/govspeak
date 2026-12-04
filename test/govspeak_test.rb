@@ -193,8 +193,11 @@ Teston
       |val|
       {barchart}
     GOVSPEAK
-    html = Govspeak::Document.new(input).to_html
-    assert_equal %(<table class=\"js-barchart-table mc-auto-outdent\">\n  <thead>\n    <tr>\n      <th scope="col">col</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>val</td>\n    </tr>\n  </tbody>\n</table>\n), html
+    given_govspeak input do
+      assert_html_output(
+        %(#{skip_link} <table class=\"js-barchart-table mc-auto-outdent\">\n  <thead>\n    <tr>\n      <th scope="col">col</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>val</td>\n    </tr>\n  </tbody>\n</table> #{skip_div}\n),
+      )
+    end
   end
 
   test "should convert barchart with stacked compact and negative" do
@@ -204,8 +207,11 @@ Teston
       |val|
       {barchart stacked compact negative}
     GOVSPEAK
-    html = Govspeak::Document.new(input).to_html
-    assert_equal %(<table class=\"js-barchart-table mc-stacked compact mc-negative mc-auto-outdent\">\n  <thead>\n    <tr>\n      <th scope="col">col</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>val</td>\n    </tr>\n  </tbody>\n</table>\n), html
+    given_govspeak input do
+      assert_html_output(
+        %(#{skip_link} <table class=\"js-barchart-table mc-stacked compact mc-negative mc-auto-outdent\">\n  <thead>\n    <tr>\n      <th scope="col">col</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>val</td>\n    </tr>\n  </tbody>\n</table> #{skip_div}\n),
+      )
+    end
   end
 
   test "address div is separated from paragraph text by a couple of line-breaks" do
@@ -517,7 +523,7 @@ Teston
     assert_html_output %(
         <div class="call-to-action">
 
-        <table>
+        #{skip_link} <table>
           <thead>
             <tr>
               <th scope="col">Heading 1</th>
@@ -530,7 +536,7 @@ Teston
               <td>more information</td>
             </tr>
           </tbody>
-        </table>
+        </table> #{skip_div}
 
       </div>)
   end
@@ -549,7 +555,7 @@ Teston
       <div class="call-to-action">
       <h3 id="a-heading-within-the-cta">A heading within the CTA</h3>
 
-      <table>
+      #{skip_link} <table>
         <thead>
           <tr>
             <th scope="col">Heading 1</th>
@@ -562,7 +568,7 @@ Teston
             <td>more information</td>
           </tr>
         </tbody>
-      </table>
+      </table> #{skip_div}
 
     </div>)
   end
@@ -1328,7 +1334,7 @@ Teston
     assert_html_output %(
     <div class="example">
 
-    <table>
+    #{skip_link} <table>
       <thead>
         <tr>
           <th scope="col">Heading 1</th>
@@ -1341,7 +1347,7 @@ Teston
           <td>more information</td>
         </tr>
       </tbody>
-    </table>
+    </table> #{skip_div}
 
   </div>)
   end
