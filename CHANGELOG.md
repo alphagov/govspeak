@@ -1,5 +1,9 @@
 # Changelog
 
+## 10.11.14
+
+* Update dependencies
+
 ## 10.11.13
 
 * feature: Add a skip link for tables to govspeak [PR #528](https://github.com/alphagov/govspeak/pull/528)
